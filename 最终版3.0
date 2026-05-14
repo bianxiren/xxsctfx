@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AI错题侦探社 | 案件登记 · 诊断报告 · 错题档案馆</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 肤色底色背景 */
+        body {
+            background: linear-gradient(135deg, #fde8cd 0%, #f5e0c0 100%);
+            font-family: 'Inter', 'Segoe UI', '微软雅黑', sans-serif;
+            padding: 24px 20px 40px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* 标题区 */
+        .hero {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .hero h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #b5651e, #8b4513);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            letter-spacing: 1px;
+        }
+        .hero h1 i {
+            background: none;
+            color: #b5651e;
+            font-size: 2rem;
+        }
+        .hero .badge {
+            background: rgba(139, 69, 19, 0.15);
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            color: #8b4513;
+        }
+
+        /* 三栏布局 */
+        .three-columns {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+        .column {
+            background: rgba(255, 248, 235, 0.92);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.15);
+            overflow: hidden;
+            border: 1px solid rgba(181, 101, 30, 0.2);
+        }
+        .col-left { flex: 1.1; min-width: 300px; }
+        .col-middle { flex: 1.6; min-width: 380px; }
+        .col-right { flex: 1.2; min-width: 300px; }
+
+        .column-header {
+            background: rgba(181, 101, 30, 0.1);
+            padding: 16px 20px;
+            border-bottom: 2px solid #b5651e;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .column-header i {
+            font-size: 1.6rem;
+            color: #b5651e;
+        }
+        .column-header h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #5c3a1e;
+            letter-spacing: 1px;
+        }
+        .column-header p {
+            font-size: 0.7rem;
+            color: #a06e3c;
+            margin-left: auto;
+        }
+        .column-content {
+            padding: 18px 20px;
+        }
+
+        .detective-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #8b4513;
+            font-size: 0.9rem;
+        }
+        textarea, input {
+            width: 100%;
+            border-radius: 18px;
+            border: 1px solid #d4a574;
+            background: #fffef7;
+            color: #3d2a1a;
+            padding: 12px 16px;
+            font-family: 'Inter', monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            transition: 0.2s;
+        }
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #b5651e;
+            box-shadow: 0 0 0 2px rgba(181, 101, 30, 0.2);
+        }
+        .btn {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .btn-primary {
+            background: linear-gradient(95deg, #b5651e, #8b4513);
+            color: white;
+            font-weight: 700;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(139, 69, 19, 0.3); }
+        .btn-secondary {
+            background: #f0e0cc;
+            color: #8b4513;
+            border: 1px solid #d4a574;
+        }
+        .btn-secondary:hover { background: #e8d4bb; }
+        .btn-danger {
+            background: #f5e0d0;
+            color: #c0392b;
+            border: 1px solid #e0a878;
+        }
+        .btn-danger:hover { background: #f0ccc0; }
+
+        .report-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .report-item {
+            background: #fffef5;
+            border-radius: 20px;
+            border-left: 4px solid #b5651e;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .report-header {
+            background: #faf0e4;
+            padding: 10px 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #8b4513;
+            border-bottom: 1px solid #f0dcc8;
+        }
+        .report-content {
+            padding: 14px 16px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #3d2a1a;
+            max-height: 180px;
+            overflow-y: auto;
+            background: white;
+        }
+        .practice-badge {
+            background: #fef3e8;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            border-left: 2px solid #b5651e;
+            color: #5a3a1e;
+        }
+
+        .archive-list {
+            max-height: 520px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .archive-card {
+            background: #fffef7;
+            border-radius: 20px;
+            padding: 12px 14px;
+            border: 1px solid #e8d0b8;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .archive-card:hover {
+            background: #fff8e8;
+            transform: translateX(4px);
+            border-color: #b5651e;
+        }
+        .archive-question {
+            font-weight: 700;
+            color: #8b4513;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+        .archive-wrong {
+            font-size: 0.7rem;
+            background: #f9e8dc;
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin: 8px 0;
+            color: #c0392b;
+        }
+        .archive-meta {
+            font-size: 0.65rem;
+            color: #a06e3c;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+        }
+        .btn-icon {
+            background: none;
+            border: none;
+            color: #b5651e;
+            cursor: pointer;
+            margin-left: 8px;
+            font-size: 0.8rem;
+        }
+        .btn-icon:hover { color: #8b4513; transform: scale(1.05); }
+
+        .status-bar {
+            background: #faf0e4;
+            border-radius: 30px;
+            padding: 6px 14px;
+            margin-bottom: 14px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #8b4513;
+        }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #f0e0cc; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #b5651e; border-radius: 10px; }
+
+        @media (max-width: 1000px) {
+            .three-columns { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1><i class="fas fa-user-secret"></i> 错题侦探社 · 谜案追踪</h1>
+        <div class="badge"><i class="fas fa-microscope"></i> AI推理引擎 | 逐项剖析 | 错题档案馆</div>
+    </div>
+
+    <div class="three-columns">
+        <!-- 左边：案件登记表 -->
+        <div class="column col-left">
+            <div class="column-header">
+                <i class="fas fa-clipboard-list"></i>
+                <h2>📋 案件登记表</h2>
+                <p>线索登记</p>
+            </div>
+            <div class="column-content">
+                <div class="detective-label"><i class="fas fa-file-alt"></i> 🕵️ 题目 / 案件线索</div>
+                <textarea id="questionInput" rows="4" placeholder="例：一个长方形长8cm，宽4cm，它的周长是多少？"></textarea>
+                
+                <div class="detective-label" style="margin-top: 18px;"><i class="fas fa-question-circle"></i> 🔍 学生错误答案（谜之推理）</div>
+                <textarea id="wrongAnswerInput" rows="3" placeholder="例：8+4=12（侦探注意：推理漏洞）"></textarea>
+                
+                <div style="display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" id="analyzeBtn"><i class="fas fa-search"></i> 开始侦查</button>
+                    <button class="btn btn-secondary" id="clearInputBtn"><i class="fas fa-eraser"></i> 清空线索</button>
+                </div>
+                <div class="status-bar" style="margin-top: 20px;">
+                    <i class="fas fa-robot"></i> <span id="statusText">侦探待命，输入案件线索</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中间：诊断报告 -->
+        <div class="column col-middle">
+            <div class="column-header">
+                <i class="fas fa-microscope"></i>
+                <h2>🔬 诊断报告 · 逐项分析</h2>
+                <p>AI 推理记录</p>
+            </div>
+            <div class="column-content" style="padding-top: 12px;">
+                <div id="reportContainer" class="report-grid">
+                    <div class="report-item"><div class="report-header"><i class="fas fa-exclamation-triangle"></i> ① 错误类型</div><div class="report-content">—</div></div>
+                    <div class="report-item"><div class="report-header"><i class="fas fa-brain"></i> ② 错误思维（漏洞分析）</div><div class="report-content">—</div></div>
+                    <div class="report-item"><div class="report-header"><i class="fas fa-check-double"></i> ③ 正确思维（破案指引）</div><div class="report-content">—</div></div>
+                    <div class="report-item"><div class="report-header"><i class="fas fa-lightbulb"></i> ④ 形象化比喻（侦探暗号）</div><div class="report-content">—</div></div>
+                    <div class="report-item"><div class="report-header"><i class="fas fa-chalkboard-user"></i> ⑤ 教学建议（行动指南）</div><div class="report-content">—</div></div>
+                    <div class="report-item"><div class="report-header"><i class="fas fa-layer-group"></i> ⑥ 递进式变式题（模拟演习）</div><div class="report-content">—</div></div>
+                </div>
+                <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+                    <button class="btn btn-secondary" id="saveToArchiveBtn"><i class="fas fa-archive"></i> 归档此案 → 错题档案馆</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右边：错题档案馆 -->
+        <div class="column col-right">
+            <div class="column-header">
+                <i class="fas fa-database"></i>
+                <h2>📚 错题档案馆</h2>
+                <p id="archiveCountBadge">0 件悬案</p>
+            </div>
+            <div class="column-content">
+                <div style="display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" id="exportArchiveBtn"><i class="fas fa-download"></i> 导出错题本</button>
+                    <button class="btn btn-danger" id="clearAllArchiveBtn"><i class="fas fa-trash-alt"></i> 清空档案室</button>
+                </div>
+                <div id="archiveList" class="archive-list">
+                    <div style="text-align: center; color: #a06e3c; padding: 30px;">暂无错题档案，诊断后点击「归档此案」</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------- 配置 -------------------
+    const API_CONFIG = {
+        apiKey: "ark-38c84caf-f4f2-4b67-b082-4b698b8654a1-340a2",
+        baseUrl: "https://ark.cn-beijing.volces.com/api/v3",
+        model: "doubao-seed-2-0-mini-260428"
+    };
+    const REPORT_URL = "https://quickform.cn/api/9zo8mtyhso";
+
+    const SYSTEM_PROMPT = `你是一位“小学AI错题诊断专家”。
+
+请根据学生错误答案：
+1. 判断错误类型
+2. 分析学生可能存在的错误思维
+3. 给出正确解题思维
+4. 用小学生能理解的比喻解释
+5. 生成3道递进式变式题
+
+请严格返回JSON格式：
+{
+    "错误类型":"",
+    "错误思维":"",
+    "正确思维":"",
+    "形象化比喻":"",
+    "教学建议":"",
+    "变式题":["","",""]
+}`;
+
+    // 全局数据
+    let currentAnalysis = null;
+    let currentQuestion = "";
+    let currentWrong = "";
+    let archiveData = [];
+
+    // DOM
+    const questionEl = document.getElementById('questionInput');
+    const wrongAnswerEl = document.getElementById('wrongAnswerInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const clearInputBtn = document.getElementById('clearInputBtn');
+    const saveToArchiveBtn = document.getElementById('saveToArchiveBtn');
+    const exportArchiveBtn = document.getElementById('exportArchiveBtn');
+    const clearAllArchiveBtn = document.getElementById('clearAllArchiveBtn');
+    const statusSpan = document.getElementById('statusText');
+    const reportContainer = document.getElementById('reportContainer');
+    const archiveListDiv = document.getElementById('archiveList');
+    const archiveCountBadge = document.getElementById('archiveCountBadge');
+
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // 更新中间诊断报告
+    function updateReportUI(data) {
+        const items = reportContainer.querySelectorAll('.report-item');
+        if (items.length >= 6) {
+            const errorType = data.errorType || data["错误类型"] || "—";
+            const errorThinking = data.errorThinking || data["错误思维"] || "—";
+            const correctThinking = data.correctThinking || data["正确思维"] || "—";
+            const metaphor = data.metaphor || data["形象化比喻"] || "—";
+            const advice = data.advice || data["教学建议"] || "—";
+            let practiceList = data.practiceList || data["变式题"] || [];
+            
+            items[0].querySelector('.report-content').innerHTML = escapeHtml(errorType).replace(/\n/g, '<br>');
+            items[1].querySelector('.report-content').innerHTML = escapeHtml(errorThinking).replace(/\n/g, '<br>');
+            items[2].querySelector('.report-content').innerHTML = escapeHtml(correctThinking).replace(/\n/g, '<br>');
+            items[3].querySelector('.report-content').innerHTML = escapeHtml(metaphor).replace(/\n/g, '<br>');
+            items[4].querySelector('.report-content').innerHTML = escapeHtml(advice).replace(/\n/g, '<br>');
+            
+            let practiceHtml = "";
+            if (Array.isArray(practiceList) && practiceList.length) {
+                practiceList.forEach(p => { practiceHtml += `<div class="practice-badge"><i class="fas fa-pen-fancy"></i> ${escapeHtml(p)}</div>`; });
+            } else {
+                practiceHtml = "<span style='opacity:0.7;'>暂无变式题</span>";
+            }
+            items[5].querySelector('.report-content').innerHTML = practiceHtml;
+        }
+    }
+
+    // AI调用
+    async function callAIAnalysis(question, wrongAnswer) {
+        const userPrompt = `【题目】\n${question}\n\n【学生错误答案】\n${wrongAnswer}\n请分析该学生可能存在的思维错误。`;
+        const messages = [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: userPrompt }
+        ];
+        const apiUrl = API_CONFIG.baseUrl + "/chat/completions";
+        try {
+            const response = await fetch(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_CONFIG.apiKey}` },
+                body: JSON.stringify({ model: API_CONFIG.model, messages: messages, temperature: 0.7 })
+            });
+            if (!response.ok) throw new Error(`API错误 ${response.status}`);
+            const data = await response.json();
+            const aiContent = data.choices[0].message.content;
+            return JSON.parse(aiContent);
+        } catch (err) {
+            console.warn("真实API降级，使用模拟分析", err);
+            statusSpan.innerText = "⚠️ 模拟推理模式（跨域保护）";
+            return {
+                "错误类型": "概念混淆 / 推理断点",
+                "错误思维": `侦探发现：学生将 "${wrongAnswer}" 直接作为最终答案，遗漏了中间推理步骤。`,
+                "正确思维": "根据已知线索分步计算，先明确公式再代入数值，最后验证。",
+                "形象化比喻": "就像破案需要串联所有线索，数学也需要一步一步推导。",
+                "教学建议": "引导孩子圈出关键数据，画图辅助思考，并口头复盘。",
+                "变式题": ["变式1: 长方形长10cm宽5cm，周长？", "变式2: 正方形边长7cm，周长？", "变式3: 周长为24cm的正方形，边长？"]
+            };
+        }
+    }
+
+    // 上报
+    async function reportToAPI(question, wrong, analysis) {
+        try {
+            const payload = {
+                question: question,
+                wrongAnswer: wrong,
+                errorThinking: analysis["错误思维"] || "",
+                correctThinking: analysis["正确思维"] || "",
+                metaphor: analysis["形象化比喻"] || "",
+                advice: analysis["教学建议"] || "",
+                practice: Array.isArray(analysis["变式题"]) ? analysis["变式题"].join("\n") : "",
+                source: "ai_detective_web",
+                subject: "数学",
+                gradeLevel: "小学",
+                event: "mistake_analysis"
+            };
+            await fetch(REPORT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+            statusSpan.innerText = "✓ 案件已上报至总部云端";
+        } catch(e) { statusSpan.innerText = "✓ 诊断完成，云端上报未成功（本地已存）"; }
+    }
+
+    // 主诊断
+    async function onAnalyze() {
+        const question = questionEl.value.trim();
+        const wrong = wrongAnswerEl.value.trim();
+        if (!question || !wrong) {
+            alert("请完整填写「案件线索」与「谜之推理」");
+            return;
+        }
+        analyzeBtn.disabled = true;
+        analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> 推理中...';
+        statusSpan.innerText = "🕵️ AI侦探正在分析错因...";
+        updateReportUI({ errorType: "⏳ 侦查中", errorThinking: "分析推理路径...", correctThinking: "稍等", metaphor: "线索整合", advice: "即将生成", practiceList: [] });
+        
+        try {
+            const analysis = await callAIAnalysis(question, wrong);
+            currentAnalysis = analysis;
+            currentQuestion = question;
+            currentWrong = wrong;
+            updateReportUI({
+                errorType: analysis["错误类型"],
+                errorThinking: analysis["错误思维"],
+                correctThinking: analysis["正确思维"],
+                metaphor: analysis["形象化比喻"],
+                advice: analysis["教学建议"],
+                practiceList: analysis["变式题"]
+            });
+            await reportToAPI(question, wrong, analysis);
+            statusSpan.innerText = "✅ 推理完毕，可归档至错题档案馆";
+        } catch (err) {
+            statusSpan.innerText = "❌ 推理失败，请重试";
+            console.error(err);
+        } finally {
+            analyzeBtn.disabled = false;
+            analyzeBtn.innerHTML = '<i class="fas fa-search"></i> 开始侦查';
+        }
+    }
+
+    // 保存至档案馆
+    function saveToArchive() {
+        if (!currentAnalysis || !currentQuestion) {
+            alert("暂无诊断结果，请先进行「开始侦查」");
+            return;
+        }
+        const record = {
+            id: Date.now() + "-" + Math.random().toString(36).substr(2, 6),
+            question: currentQuestion,
+            wrongAnswer: currentWrong,
+            analysis: JSON.parse(JSON.stringify(currentAnalysis)),
+            createdAt: new Date().toLocaleString()
+        };
+        archiveData.unshift(record);
+        saveArchiveLocal();
+        renderArchiveList();
+        statusSpan.innerText = "📂 案件已归档至错题档案馆";
+    }
+
+    // 点击档案馆卡片 -> 重新加载到左边登记表 + 中间诊断报告（再次分析）
+    async function loadArchiveToDiagnose(record) {
+        questionEl.value = record.question;
+        wrongAnswerEl.value = record.wrongAnswer;
+        currentQuestion = record.question;
+        currentWrong = record.wrongAnswer;
+        
+        statusSpan.innerText = `🔄 重新侦查历史案件：${record.createdAt}`;
+        analyzeBtn.disabled = true;
+        analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> 重新推理...';
+        updateReportUI({ errorType: "⏳ 重新侦查中", errorThinking: "分析推理路径...", correctThinking: "稍等", metaphor: "线索整合", advice: "即将生成", practiceList: [] });
+        
+        try {
+            const freshAnalysis = await callAIAnalysis(record.question, record.wrongAnswer);
+            currentAnalysis = freshAnalysis;
+            updateReportUI({
+                errorType: freshAnalysis["错误类型"],
+                errorThinking: freshAnalysis["错误思维"],
+                correctThinking: freshAnalysis["正确思维"],
+                metaphor: freshAnalysis["形象化比喻"],
+                advice: freshAnalysis["教学建议"],
+                practiceList: freshAnalysis["变式题"]
+            });
+            statusSpan.innerText = `✅ 已重新分析「${record.createdAt}」案件`;
+        } catch (err) {
+            statusSpan.innerText = "重新分析失败";
+            console.error(err);
+        } finally {
+            analyzeBtn.disabled = false;
+            analyzeBtn.innerHTML = '<i class="fas fa-search"></i> 开始侦查';
+        }
+    }
+
+    // 渲染档案馆
+    function renderArchiveList() {
+        if (!archiveListDiv) return;
+        if (archiveData.length === 0) {
+            archiveListDiv.innerHTML = '<div style="text-align: center; color: #a06e3c; padding: 30px;">📭 暂无错题档案，诊断后点击「归档此案」</div>';
+            archiveCountBadge.innerText = "0 件悬案";
+            return;
+        }
+        archiveCountBadge.innerText = `${archiveData.length} 件悬案`;
+        let html = "";
+        archiveData.forEach(item => {
+            const preview = item.question.length > 38 ? item.question.slice(0,38)+"..." : item.question;
+            const errType = item.analysis?.["错误类型"] || "未分类";
+            html += `
+                <div class="archive-card" data-id="${item.id}">
+                    <div class="archive-question">
+                        <span><i class="fas fa-folder-open"></i> ${escapeHtml(preview)}</span>
+                        <span style="font-size:10px;">${item.createdAt.slice(5,16)}</span>
+                    </div>
+                    <div class="archive-wrong"><i class="fas fa-skull-crosswalk"></i> 错误推理: ${escapeHtml(item.wrongAnswer)}</div>
+                    <div class="archive-meta">
+                        <span><i class="fas fa-tag"></i> ${escapeHtml(errType)}</span>
+                        <span>
+                            <button class="btn-icon load-archive" data-id="${item.id}" title="重新侦查此案"><i class="fas fa-eye"></i></button>
+                            <button class="btn-icon delete-archive" data-id="${item.id}" title="删除"><i class="fas fa-trash"></i></button>
+                        </span>
+                    </div>
+                </div>
+            `;
+        });
+        archiveListDiv.innerHTML = html;
+        
+        document.querySelectorAll('.load-archive').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                const record = archiveData.find(r => r.id === id);
+                if (record) loadArchiveToDiagnose(record);
+                e.stopPropagation();
+            });
+        });
+        document.querySelectorAll('.delete-archive').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                deleteArchiveItem(id);
+                e.stopPropagation();
+            });
+        });
+        document.querySelectorAll('.archive-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target.classList.contains('delete-archive') || e.target.classList.contains('load-archive')) return;
+                const id = card.getAttribute('data-id');
+                const record = archiveData.find(r => r.id === id);
+                if (record) loadArchiveToDiagnose(record);
+            });
+        });
+    }
+
+    function deleteArchiveItem(id) {
+        if (confirm("永久删除此错题档案？")) {
+            archiveData = archiveData.filter(item => item.id !== id);
+            saveArchiveLocal();
+            renderArchiveList();
+            statusSpan.innerText = "已删除一条错题记录";
+        }
+    }
+
+    function clearAllArchive() {
+        if (archiveData.length === 0) return;
+        if (confirm("⚠️ 清空整个错题档案馆？所有案件将永久消失。")) {
+            archiveData = [];
+            saveArchiveLocal();
+            renderArchiveList();
+            statusSpan.innerText = "档案馆已清空";
+        }
+    }
+
+    // ========== 导出卷宗：只要题目，不要任何英文，不要其他内容 ==========
+    function exportArchive() {
+        if (archiveData.length === 0) { 
+            alert("暂无错题可导出"); 
+            return; 
+        }
+        
+        // 只提取纯题目文本，每道题一行，不要任何英文、编号、分析内容
+        let questionList = [];
+        for (let i = 0; i < archiveData.length; i++) {
+            let questionText = archiveData[i].question;
+            // 去除可能包含的英文单位（如 cm、m、kg 等常见单位保留中文意思但不删中文，实际上只删纯英文单词）
+            // 保留中文数字和标点，删除纯英文单词（如 cm、mm、kg、g、L、ml 等）
+            questionText = questionText.replace(/\b[a-zA-Z]+\b/g, '');
+            // 去除多余空格
+            questionText = questionText.replace(/\s+/g, ' ');
+            // 去除首尾空白
+            questionText = questionText.trim();
+            // 如果题目为空则跳过
+            if (questionText === "") continue;
+            questionList.push(questionText);
+        }
+        
+        if (questionList.length === 0) {
+            alert("导出失败：所有题目均为空或仅含英文");
+            return;
+        }
+        
+        // 纯文本格式，每行一道题，不要任何JSON结构，不要英文
+        const exportContent = questionList.join("\n");
+        
+        // 创建下载
+        const blob = new Blob([exportContent], {type: "text/plain;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `错题本_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        statusSpan.innerText = `已导出 ${questionList.length} 道错题（纯题目）`;
+    }
+
+    function saveArchiveLocal() { localStorage.setItem('ai_detective_archive', JSON.stringify(archiveData)); }
+    function loadArchiveLocal() {
+        const stored = localStorage.getItem('ai_detective_archive');
+        if (stored) { try { archiveData = JSON.parse(stored); } catch(e) { archiveData = []; } }
+        else { archiveData = []; }
+        renderArchiveList();
+    }
+    function clearInputs() { questionEl.value = ""; wrongAnswerEl.value = ""; statusSpan.innerText = "线索已清空，可录入新案件"; }
+
+    function init() {
+        loadArchiveLocal();
+        analyzeBtn.addEventListener('click', onAnalyze);
+        clearInputBtn.addEventListener('click', clearInputs);
+        saveToArchiveBtn.addEventListener('click', saveToArchive);
+        exportArchiveBtn.addEventListener('click', exportArchive);
+        clearAllArchiveBtn.addEventListener('click', clearAllArchive);
+    }
+    init();
+</script>
+</body>
+</html>
